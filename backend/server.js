@@ -1,30 +1,24 @@
 const express = require("express");
-const { MongoClient } = require("mongodb");
+const mongoose = require("mongoose");
+const postRoutes = require("./routes/posts");
 
 const app = express();
-const client = new MongoClient("mongodb://127.0.0.1:27017");
+
+app.use(express.json());
+app.use("/api/posts", postRoutes);
+
+app.get("/", (req, res) => {
+  res.json({ message: "Hello from MongoDB!" });
+});
 
 async function start() {
-    await client.connect();
-    console.log("Connected to MongoDB");
+  await mongoose.connect("mongodb://127.0.0.1:27017/testdb");
 
-    const db = client.db("testdb");
-    const collection = db.collection("messages");
+  console.log("Connected to MongoDB");
 
-    await collection.updateOne(
-        { id: 1 },
-        { $set: { message: "Hello from MongoDB!" } },
-        { upsert: true }
-    );
-
-    app.get("/", async (req, res) => {
-        const data = await collection.findOne({ id: 1 });
-        res.json(data);
-    });
-
-    app.listen(3000, "0.0.0.0", () => {
-        console.log("Server running on port 3000");
-    });
+  app.listen(3000, "0.0.0.0", () => {
+    console.log("Server running on port 3000");
+  });
 }
 
 start().catch(console.error);
